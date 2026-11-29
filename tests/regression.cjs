@@ -21,3 +21,17 @@ console.log('PASS: malformed imports rejected');
 
 const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');const worker={self:{addEventListener(){}}};vm.createContext(worker);vm.runInContext(sw,worker);const assets=vm.runInContext('FILES',worker);for(const asset of assets)assert(fs.existsSync(path.join(root,asset)));assert.equal(assets.filter(x=>x.endsWith('.png')).length,18);console.log('PASS: all 16 exercise images and offline manifest files exist');
 vm.runInContext('chosen=1;active=1;restEnd=0',ctx);for(const [id,value] of Object.entries({stepReps:'10',stepKg:'0',stepRir:'3',stepPain:'no'})){nodes[id]=el();nodes[id].value=value}vm.runInContext('confirmSet()',ctx);assert.equal(vm.runInContext("s.logs['1-incline-0'].done",ctx),true);assert(vm.runInContext('restEnd>Date.now()',ctx));const saved=store.get('training55v1');vm.runInContext('confirmSet()',ctx);assert.equal(store.get('training55v1'),saved);console.log('PASS: confirmation saves once, starts rest, blocks duplicate confirmation');
+// Rescheduling preserves identities, diary and internal rest intervals across year boundaries.
+ctx.alert=()=>{};
+vm.runInContext("active=null;chosen=1;s={start:'2026-12-28',time:'10:00',logs:{'1-incline-0':{reps:'10',done:true}},metrics:[['2026-12-28','80']],completed:{0:true}}",ctx);
+const beforeMove=vm.runInContext('JSON.stringify(s)',ctx),oldDates=vm.runInContext('sessions().map(x=>x.d)',ctx);
+nodes.rescheduleDate=el();nodes.rescheduleDate.value='2027-01-03';vm.runInContext('applyReschedule()',ctx);
+assert.equal(vm.runInContext('sessions()[1].d',ctx),'2027-01-03');assert.equal(vm.runInContext('sessions()[0].d',ctx),oldDates[0]);
+for(let i=1;i<24;i++)assert.equal(vm.runInContext(`calendarDay(sessions()[${i}].d)`,ctx)-Date.parse(oldDates[i]+'T00:00:00Z')/86400000,4);
+const afterMove=JSON.parse(vm.runInContext('JSON.stringify(s)',ctx));for(const key of ['logs','metrics','completed'])assert.deepEqual(afterMove[key],JSON.parse(beforeMove)[key]);assert.equal(store.get('training55-backup-before-reschedule'),beforeMove);assert(vm.runInContext('validState(JSON.parse(JSON.stringify(s)))',ctx));
+assert.throws(()=>vm.runInContext("reschedulePlan(1,'2027-02-30')",ctx));assert.throws(()=>vm.runInContext("reschedulePlan(1,'2027-01-02')",ctx));assert.throws(()=>vm.runInContext("reschedulePlan(0,'2027-01-02')",ctx));
+nodes.rescheduleDate.value='2027-01-05';vm.runInContext('applyReschedule()',ctx);assert.equal(vm.runInContext('sessions()[1].d',ctx),'2027-01-05');assert.equal(vm.runInContext('s.scheduleOffsets[1]',ctx),6);
+const stable=vm.runInContext('JSON.stringify(s)',ctx);const oldSet=ctx.localStorage.setItem;ctx.localStorage.setItem=(k,v)=>{if(k==='training55v1')throw Error('Storage full');oldSet(k,v)};nodes.rescheduleDate.value='2027-01-06';vm.runInContext('applyReschedule()',ctx);assert.equal(vm.runInContext('JSON.stringify(s)',ctx),stable);ctx.localStorage.setItem=oldSet;
+ctx.capture='';vm.runInContext('download=(n,t,m)=>{capture=t};ics()',ctx);assert(ctx.capture.includes('DTSTART:20270105T100000'));assert(ctx.capture.includes('SUMMARY:Тренировки 55+ — B'));
+assert.equal(vm.runInContext('validState({...s,scheduleOffsets:[-1]})',ctx),false);
+console.log('PASS: reschedule year boundary, suffix gaps, unchanged diary, backup, repeated moves, invalid dates, completed protection, storage rollback, export');

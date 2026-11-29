@@ -9,3 +9,9 @@ Audio is unlocked by Start/Confirm/Test sound gestures. Keep the app foregrounde
 Service worker precaches app and every illustration; failed installation retains old worker. Updates wait for user activation (or all old tabs to close). The v2.0 worker has no update prompt: close all old app/browser tabs and reopen once online to activate v2.1. No reinstall or storage clearing required.
 
 Validation: JavaScript syntax and isolated Node tests for v2.0 data preservation, backup, date, previous results, progression branches, timer deadline and invalid imports. Browser access to local preview was denied. Real mobile layout, audio output, Safari on physical iPhone, offline launch and actual SW lifecycle have NOT been tested. Generated exercise images visually reviewed, not clinically certified.
+
+## v2.1.1 — reschedule
+
+Open a workout from Today or Calendar and select «Перенести тренировку». Pick a later date; preview shows shift and final date. The selected session and subsequent sessions shift equally. Completed sessions cannot be moved. Partial set records remain attached to their original session IDs. An optional 24-element `scheduleOffsets` array stores cumulative calendar-day offsets relative to the original schedule. JSON export/import retains it; older backups remain valid. Before each move the entire previous state is saved locally under `training55-backup-before-reschedule`. Failed writes roll back in-memory changes. Calendar ICS export reflects the new workout dates; previously imported phone-calendar events require manual replacement.
+
+Regression tests cover repeated transfers, year boundaries, unchanged logs/metrics/completion, equal subsequent gaps, rejected invalid/backward/completed transfers, backup, write failure rollback and ICS output. Run `node tests/regression.cjs`. Physical iPhone and browser UI not tested for this update.

@@ -17,3 +17,28 @@ render();
 const audioTest=document.createElement('button');audioTest.textContent='Проверить звук';audioTest.onclick=async()=>{unlockAudio();try{await audioContext?.resume();beep();if(audioContext?.state!=='running')alert('Звук недоступен. Проверь громкость и открой приложение на экране.')}catch{alert('Не удалось включить звук')}};document.getElementById('clock').parentElement.append(audioTest);
 if('serviceWorker' in navigator){navigator.serviceWorker.ready.then(reg=>{function offer(){if(!reg.waiting)return;const b=document.createElement('button');b.textContent='Обновление готово — применить';b.onclick=()=>{if(active!==null){alert('Сначала закрой режим тренировки.');return}reg.waiting.postMessage('ACTIVATE_UPDATE')};document.querySelector('header').append(b)}offer();reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',offer));reg.update().catch(()=>{});});let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload()}})}
 
+
+// Keep session IDs stable; only calendar offsets move. UTC day arithmetic avoids DST drift.
+function calendarDay(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return NaN;const stamp=Date.parse(value+'T00:00:00Z');return Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,10)===value?stamp/86400000:NaN}
+function reschedulePlan(index,newDate){
+  if(!Number.isInteger(index)||index<0||index>=24)throw Error('Выбери тренировку.');
+  const list=sessions(),delta=calendarDay(newDate)-calendarDay(list[index].d);
+  if(!Number.isFinite(delta)||delta<=0)throw Error('Выбери дату позже текущей даты тренировки.');
+  if(list.slice(index).some(x=>s.completed[x.i]))throw Error('В этой части плана есть завершённые тренировки. Выбери незавершённую тренировку после последней завершённой.');
+  const offsets=Array.from({length:24},(_,i)=>(s.scheduleOffsets?.[i]||0)+(i>=index?delta:0));
+  if(offsets.some(n=>n>36500))throw Error('Выбранная дата слишком далеко.');
+  return offsets;
+}
+function openReschedule(){
+  if(active!==null){alert('Сначала закрой пошаговый режим тренировки. Сохранённые подходы останутся в дневнике.');return}
+  const x=sessions()[chosen];
+  document.getElementById('reschedule').innerHTML=`<section><h3>Перенести тренировку ${x.p}</h3><p>Сейчас: ${prettyDate(x.d)}. Выбери более позднюю дату. Все последующие занятия сдвинутся на столько же дней; интервалы отдыха сохранятся.</p><label>Новая дата <input id="rescheduleDate" type="date" value="${x.d}" min="${x.d}" style="max-width:100%" onchange="previewReschedule()"></label><p id="reschedulePreview" role="status"></p><button onclick="applyReschedule()">Сохранить перенос</button> <button onclick="document.getElementById('reschedule').innerHTML=''">Отмена</button><p><small>После переноса заново экспортируй напоминания в календарь. Уже импортированные события на телефоне автоматически не изменятся.</small></p></section>`;
+}
+function previewReschedule(){const host=document.getElementById('reschedulePreview');try{const offsets=reschedulePlan(chosen,document.getElementById('rescheduleDate').value),delta=offsets[chosen]-(s.scheduleOffsets?.[chosen]||0);host.textContent=`Сдвиг на ${delta} дн. Занятий: ${24-chosen}. Последнее занятие: ${prettyDate(day(Math.floor(23/3)*7+23%3*2+offsets[23]))}.`}catch(e){host.textContent=e.message}}
+function applyReschedule(){
+  if(active!==null){alert('Сначала закрой пошаговый режим.');return}
+  const before=JSON.stringify(s);
+  try{const offsets=reschedulePlan(chosen,document.getElementById('rescheduleDate').value);localStorage.setItem('training55-backup-before-reschedule',before);s.scheduleOffsets=offsets;save()}
+  catch(e){s=JSON.parse(before);alert(e.message);return}
+  render();alert('Расписание перенесено. Все записи дневника сохранены.');
+}
