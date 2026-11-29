@@ -1,0 +1,23 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const path=require('path');const root=path.join(__dirname,'..');const scripts=[...fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+const original={start:'2026-11-29',time:'10:00',logs:{'0-press-0':{reps:'12',kg:'24',done:true}},metrics:[['2026-11-29','80']],completed:{0:true}};
+const store=new Map([['training55v1',JSON.stringify(original)]]),nodes={};
+const el=()=>({innerHTML:'',textContent:'',value:'90',setAttribute(){},append(){},parentElement:{append(){}},querySelectorAll(){return []}});
+const ctx={console,Intl,Date,JSON,Math,String,Number,Array,Object,RegExp,Boolean,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},document:{getElementById:k=>nodes[k]??=el(),querySelectorAll:()=>[],querySelector:()=>el(),createElement:()=>el()},navigator:{},location:{protocol:'http:'},setInterval:f=>{ctx.tick=f;return 1},clearInterval(){},alert:m=>{throw Error(m)},window:{},confirm:()=>true};vm.createContext(ctx);
+vm.runInContext(scripts[0],ctx);vm.runInContext(scripts[1],ctx);vm.runInContext(fs.readFileSync(path.join(root,'upgrade.js'),'utf8'),ctx);
+assert.deepEqual(JSON.parse(store.get('training55-backup-before-v21')),original);assert.deepEqual(JSON.parse(store.get('training55v1')),original);
+assert.equal(vm.runInContext("prettyDate('2026-11-29')",ctx),'29 ноября 2026, воскресенье');
+vm.runInContext('chosen=1',ctx);assert.equal(vm.runInContext("previous('press',0).reps",ctx),'12');
+vm.runInContext("chosen=0;s.logs['0-press-0'].pain='yes'",ctx);assert.match(vm.runInContext("recommendation('press')",ctx),/Боль/);
+vm.runInContext("s.logs['0-press-0'].pain='no';s.logs['0-press-0'].rir='3'",ctx);assert.match(vm.runInContext("recommendation('press')",ctx),/нужны все/);
+vm.runInContext("s.logs['0-press-1']={reps:'12',kg:'24',rir:'3',pain:'no',done:true}",ctx);assert.match(vm.runInContext("recommendation('press')",ctx),/Верхняя/);
+vm.runInContext("s.logs['0-press-1'].rir='0'",ctx);assert.match(vm.runInContext("recommendation('press')",ctx),/уменьши/);
+vm.runInContext('startTimer()',ctx);assert.equal(nodes.clock.textContent,'1:30');vm.runInContext('restEnd=Date.now()-1',ctx);ctx.tick();assert.equal(nodes.clock.textContent,'Отдых завершён');assert.equal(vm.runInContext('restEnd',ctx),0);
+console.log('PASS: legacy preservation, backup, Russian date, previous set, pain/incomplete/RIR/progression branches, deadline timer');
+assert.equal(vm.runInContext("validState({start:'bad'})",ctx),false);
+assert.equal(vm.runInContext("validState({...s,logs:[]})",ctx),false);
+assert.equal(vm.runInContext("validState({...s,metrics:[null]})",ctx),false);
+console.log('PASS: malformed imports rejected');
+
+const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');const worker={self:{addEventListener(){}}};vm.createContext(worker);vm.runInContext(sw,worker);const assets=vm.runInContext('FILES',worker);for(const asset of assets)assert(fs.existsSync(path.join(root,asset)));assert.equal(assets.filter(x=>x.endsWith('.png')).length,18);console.log('PASS: all 16 exercise images and offline manifest files exist');
+vm.runInContext('chosen=1;active=1;restEnd=0',ctx);for(const [id,value] of Object.entries({stepReps:'10',stepKg:'0',stepRir:'3',stepPain:'no'})){nodes[id]=el();nodes[id].value=value}vm.runInContext('confirmSet()',ctx);assert.equal(vm.runInContext("s.logs['1-incline-0'].done",ctx),true);assert(vm.runInContext('restEnd>Date.now()',ctx));const saved=store.get('training55v1');vm.runInContext('confirmSet()',ctx);assert.equal(store.get('training55v1'),saved);console.log('PASS: confirmation saves once, starts rest, blocks duplicate confirmation');
