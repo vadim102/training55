@@ -43,3 +43,6 @@ vm.runInContext("chosen=2;active=2;saveStepField('press',1,'rir','4')",ctx);asse
 console.log('PASS: carry repetitions/weight/RIR, zero and blank values, preserve overrides, isolate exercises/sessions, default no pain, preserve recorded pain, persist drafts without completing sets');
 assert.equal(vm.runInContext("setDefaults(3,'press',0).kg",ctx),'12');assert.equal(vm.runInContext("setDefaults(2,'row',0).kg",ctx),'12');assert.equal(vm.runInContext("setDefaults(2,'press',0).kg",ctx),'0');assert.equal(vm.runInContext("setDefaults(2,'press',1).kg",ctx),'');
 console.log('PASS: 12 kg default only when no existing/previous weight; saved zero/blank preserved');
+assert.equal(vm.runInContext("setDefaults(3,'press',0).rir",ctx),'2');assert.equal(vm.runInContext("setDefaults(3,'row',1).rir",ctx),'2');assert.equal(vm.runInContext("setDefaults(2,'press',0).rir",ctx),'0');assert.equal(vm.runInContext("setDefaults(2,'press',2).rir",ctx),'4');
+vm.runInContext("s.logs['3-row-0']={rir:''}",ctx);assert.equal(vm.runInContext("setDefaults(3,'row',0).rir",ctx),'');
+console.log('PASS: RIR defaults to 2, preserves saved zero/blank and inherits corrected previous value');

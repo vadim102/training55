@@ -19,3 +19,7 @@ Regression tests cover repeated transfers, year boundaries, unchanged logs/metri
 ## v2.1.2 — set entry defaults
 
 Repetitions, weight and RIR inherit the nearest earlier set value for the same exercise in the same session. Existing values (including zero and explicitly cleared fields) take precedence. Weight defaults to 12 kg when neither this nor earlier sets contain a weight. New pain selections default to no; recorded pain is never overwritten or carried to another set. Guided field edits persist as drafts, without marking sets complete. Table defaults are captured on completion. No changes are made to existing diary entries. Regression tests cover inheritance, overrides, zeros/blanks, isolation, pain and weight defaults and draft persistence. Browser/iPhone UI was not tested.
+
+## v2.1.3 — default RIR
+
+RIR defaults to 2 when no current or earlier set value exists. Existing values, including zero and explicitly cleared fields, remain unchanged; corrections carry to subsequent sets of the same exercise. Covered by regression tests. Physical iPhone not tested.
