@@ -23,3 +23,7 @@ Repetitions, weight and RIR inherit the nearest earlier set value for the same e
 ## v2.1.3 — default RIR
 
 RIR defaults to 2 when no current or earlier set value exists. Existing values, including zero and explicitly cleared fields, remain unchanged; corrections carry to subsequent sets of the same exercise. Covered by regression tests. Physical iPhone not tested.
+
+## v2.1.4 — repetitions from the plan
+
+When no saved or preceding set value exists, repetitions default to the lower bound of the exercise target for the session week. Plank uses its seconds target. This affects both the table and guided mode. Existing entries and manual corrections retain priority. Regression tests cover introductory and later weeks, plank, previous-set overrides and explicitly cleared fields. Physical iPhone not tested.
