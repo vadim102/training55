@@ -35,3 +35,7 @@ Supersedes v2.1.2–2.1.4 empty-field behavior: empty strings, whitespace and nu
 ## v2.1.6 — guided exercise target
 
 The active exercise now displays its planned sets and repetition range directly under the title, using the same week-specific target as the exercise cards. Plank displays seconds. The title also shows current set out of total sets. Diary behavior is unchanged. Generated-markup regression checks cover early/later-week targets and plank. Physical iPhone UI not tested.
+
+## v2.1.7 — prevent stale script updates
+
+The HTML references a versioned upgrade.js URL, which is also included in the offline precache. Installation uses Request cache=reload to refresh previously cached HTTP responses; service worker registration uses updateViaCache=none. This prevents a fresh version label from loading a prior cached exercise UI. LocalStorage is untouched. Tests check install request cache policy and HTML/precache URL consistency. This was identified as a possible cause of stale iPhone UI; not reproduced on a physical iPhone.

@@ -19,7 +19,7 @@ assert.equal(vm.runInContext("validState({...s,logs:[]})",ctx),false);
 assert.equal(vm.runInContext("validState({...s,metrics:[null]})",ctx),false);
 console.log('PASS: malformed imports rejected');
 
-const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');const worker={self:{addEventListener(){}}};vm.createContext(worker);vm.runInContext(sw,worker);const assets=vm.runInContext('FILES',worker);for(const asset of assets)assert(fs.existsSync(path.join(root,asset)));assert.equal(assets.filter(x=>x.endsWith('.png')).length,18);console.log('PASS: all 16 exercise images and offline manifest files exist');
+const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');const worker={self:{addEventListener(){}}};vm.createContext(worker);vm.runInContext(sw,worker);const assets=vm.runInContext('FILES',worker);for(const asset of assets)assert(fs.existsSync(path.join(root,asset.split('?')[0])));assert.equal(assets.filter(x=>x.endsWith('.png')).length,18);console.log('PASS: all 16 exercise images and offline manifest files exist');
 vm.runInContext('chosen=1;active=1;restEnd=0',ctx);for(const [id,value] of Object.entries({stepReps:'10',stepKg:'0',stepRir:'3',stepPain:'no'})){nodes[id]=el();nodes[id].value=value}vm.runInContext('confirmSet()',ctx);assert.equal(vm.runInContext("s.logs['1-incline-0'].done",ctx),true);assert(vm.runInContext('restEnd>Date.now()',ctx));const saved=store.get('training55v1');vm.runInContext('confirmSet()',ctx);assert.equal(store.get('training55v1'),saved);console.log('PASS: confirmation saves once, starts rest, blocks duplicate confirmation');
 // Rescheduling preserves identities, diary and internal rest intervals across year boundaries.
 ctx.alert=()=>{};
@@ -62,3 +62,7 @@ vm.runInContext("chosen=0;active=0;queue=()=>[{k:'press',j:0}];showStep()",ctx);
 vm.runInContext("chosen=6;active=6;queue=()=>[{k:'squat',j:1}];showStep()",ctx);assert.match(nodes.workout.innerHTML,/Задание: 2 × 12–15 повторений/);
 vm.runInContext("queue=()=>[{k:'plank',j:0}];showStep()",ctx);assert.match(nodes.workout.innerHTML,/Задание: 2 × 20–40 сек/);ctx.queue=normalQueue;
 console.log('PASS: guided exercise shows week-specific target and plank seconds');
+const handlers={},requests=[];let installation;
+const installContext={Request:class{constructor(url,options){this.url=url;this.cache=options.cache}},self:{addEventListener:(name,fn)=>handlers[name]=fn},caches:{open:async()=>({addAll:async list=>requests.push(...list)})}};
+vm.createContext(installContext);vm.runInContext(sw,installContext);handlers.install({waitUntil:p=>installation=p});
+installation.then(()=>{assert.equal(requests.length,assets.length);assert(requests.every(r=>r.cache==='reload'));const scriptUrl=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/src="(upgrade\.js\?v=[^"]+)"/)[1];assert(assets.includes('./'+scriptUrl));console.log('PASS: install bypasses stale HTTP cache and precaches exact versioned script URL');}).catch(e=>{console.error(e);process.exitCode=1});
