@@ -27,3 +27,7 @@ RIR defaults to 2 when no current or earlier set value exists. Existing values, 
 ## v2.1.4 — repetitions from the plan
 
 When no saved or preceding set value exists, repetitions default to the lower bound of the exercise target for the session week. Plank uses its seconds target. This affects both the table and guided mode. Existing entries and manual corrections retain priority. Regression tests cover introductory and later weeks, plank, previous-set overrides and explicitly cleared fields. Physical iPhone not tested.
+
+## v2.1.5 — empty draft fallback fix
+
+Supersedes v2.1.2–2.1.4 empty-field behavior: empty strings, whitespace and null in unfinished sets no longer suppress default values. They fall back to a nonempty preceding value or the plan/RIR 2/weight 12 defaults. Completed records are displayed unchanged, including missing fields and zero. Rendering does not rewrite stored data. Table completion captures displayed defaults. Regression tests inspect generated guided/table HTML with old empty drafts, plus completed history preservation and persistence on confirmation. Device-specific Safari UI remains untested.
