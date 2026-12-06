@@ -57,3 +57,8 @@ vm.runInContext("s.logs['0-press-0']={done:true,reps:'',rir:'0',kg:'0'}",ctx);as
 vm.runInContext("s.logs['0-press-1']={reps:null,rir:'  '}",ctx);assert.equal(vm.runInContext("setDefaults(0,'press',1).reps",ctx),'8');assert.equal(vm.runInContext("setDefaults(0,'press',1).rir",ctx),'0');
 vm.runInContext("s.logs={'0-press-0':{reps:'',rir:''}};setlog(0,'press',0,'done',true)",ctx);assert.equal(vm.runInContext("s.logs['0-press-0'].reps",ctx),'8');assert.equal(vm.runInContext("s.logs['0-press-0'].rir",ctx),'2');
 console.log('PASS: saved empty drafts render defaults in guided/table HTML, historical blanks/zero preserved, null/whitespace fallback, table confirmation saves displayed defaults');
+const normalQueue=vm.runInContext('queue',ctx);
+vm.runInContext("chosen=0;active=0;queue=()=>[{k:'press',j:0}];showStep()",ctx);assert.match(nodes.workout.innerHTML,/Задание: 2 × 8–12 повторений/);
+vm.runInContext("chosen=6;active=6;queue=()=>[{k:'squat',j:1}];showStep()",ctx);assert.match(nodes.workout.innerHTML,/Задание: 2 × 12–15 повторений/);
+vm.runInContext("queue=()=>[{k:'plank',j:0}];showStep()",ctx);assert.match(nodes.workout.innerHTML,/Задание: 2 × 20–40 сек/);ctx.queue=normalQueue;
+console.log('PASS: guided exercise shows week-specific target and plank seconds');

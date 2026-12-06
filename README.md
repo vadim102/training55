@@ -31,3 +31,7 @@ When no saved or preceding set value exists, repetitions default to the lower bo
 ## v2.1.5 — empty draft fallback fix
 
 Supersedes v2.1.2–2.1.4 empty-field behavior: empty strings, whitespace and null in unfinished sets no longer suppress default values. They fall back to a nonempty preceding value or the plan/RIR 2/weight 12 defaults. Completed records are displayed unchanged, including missing fields and zero. Rendering does not rewrite stored data. Table completion captures displayed defaults. Regression tests inspect generated guided/table HTML with old empty drafts, plus completed history preservation and persistence on confirmation. Device-specific Safari UI remains untested.
+
+## v2.1.6 — guided exercise target
+
+The active exercise now displays its planned sets and repetition range directly under the title, using the same week-specific target as the exercise cards. Plank displays seconds. The title also shows current set out of total sets. Diary behavior is unchanged. Generated-markup regression checks cover early/later-week targets and plank. Physical iPhone UI not tested.
