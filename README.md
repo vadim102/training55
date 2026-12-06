@@ -43,3 +43,7 @@ The HTML references a versioned upgrade.js URL, which is also included in the of
 ## v2.1.8 — guided mode controls
 
 Start and Reschedule controls (including an open reschedule form) are hidden while the selected workout is in guided mode. They reappear on closing the mode, completing the workout or stopping after reported pain. Completion clears guided state before re-rendering. Regression checks cover these transitions and re-rendering during an active workout. Diary schema unchanged; physical iPhone not tested.
+
+## v2.1.9 — guided workout layout
+
+Guided mode shows the current exercise with its rest countdown and duration/start/skip controls above the illustration. Below it, read-only cards list remaining exercises once each in plan order. Completed exercises and the duplicate editable overview are hidden only during guided mode; closing restores the diary overview and standalone timer. Countdown keeps the same absolute deadline. Tests cover ordering, current-exercise exclusion, advancement and layout state restoration. Actual browser/iPhone layout remains unverified.

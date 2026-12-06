@@ -1,5 +1,5 @@
-const CACHE='training55-pwa-v2.1.8';
-const FILES=['./','./index.html','./upgrade.js?v=2.1.8','./manifest.webmanifest','./icon-192.png','./icon-512.png','./assets/press.png','./assets/row.png','./assets/squat.png','./assets/curl.png','./assets/calf.png','./assets/incline.png','./assets/chestrow.png','./assets/rdl.png','./assets/shoulder.png','./assets/tri.png','./assets/plank.png','./assets/high.png','./assets/lunge.png','./assets/bridge.png','./assets/hammer.png','./assets/push.png'];
+const CACHE='training55-pwa-v2.1.9';
+const FILES=['./','./index.html','./upgrade.js?v=2.1.9','./manifest.webmanifest','./icon-192.png','./icon-512.png','./assets/press.png','./assets/row.png','./assets/squat.png','./assets/curl.png','./assets/calf.png','./assets/incline.png','./assets/chestrow.png','./assets/rdl.png','./assets/shoulder.png','./assets/tri.png','./assets/plank.png','./assets/high.png','./assets/lunge.png','./assets/bridge.png','./assets/hammer.png','./assets/push.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(url=>new Request(url,{cache:"reload"}))))));
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE_UPDATE')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('training55-pwa-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
