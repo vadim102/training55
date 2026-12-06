@@ -1,4 +1,4 @@
-const CACHE='training55-pwa-v2.1.1';
+const CACHE='training55-pwa-v2.1.2';
 const FILES=['./','./index.html','./upgrade.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./assets/press.png','./assets/row.png','./assets/squat.png','./assets/curl.png','./assets/calf.png','./assets/incline.png','./assets/chestrow.png','./assets/rdl.png','./assets/shoulder.png','./assets/tri.png','./assets/plank.png','./assets/high.png','./assets/lunge.png','./assets/bridge.png','./assets/hammer.png','./assets/push.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE_UPDATE')self.skipWaiting()});
