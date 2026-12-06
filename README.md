@@ -39,3 +39,7 @@ The active exercise now displays its planned sets and repetition range directly 
 ## v2.1.7 — prevent stale script updates
 
 The HTML references a versioned upgrade.js URL, which is also included in the offline precache. Installation uses Request cache=reload to refresh previously cached HTTP responses; service worker registration uses updateViaCache=none. This prevents a fresh version label from loading a prior cached exercise UI. LocalStorage is untouched. Tests check install request cache policy and HTML/precache URL consistency. This was identified as a possible cause of stale iPhone UI; not reproduced on a physical iPhone.
+
+## v2.1.8 — guided mode controls
+
+Start and Reschedule controls (including an open reschedule form) are hidden while the selected workout is in guided mode. They reappear on closing the mode, completing the workout or stopping after reported pain. Completion clears guided state before re-rendering. Regression checks cover these transitions and re-rendering during an active workout. Diary schema unchanged; physical iPhone not tested.
